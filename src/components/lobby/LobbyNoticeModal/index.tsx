@@ -2,7 +2,7 @@ import type { LobbyNoticeModalProps } from "./types.ts";
 import { LOBBY_NOTICE } from "@/data/lobbyData";
 import "./index.scss";
 
-export function LobbyNoticeModal({ open, variant, onClose, onRetry }: LobbyNoticeModalProps) {
+export function LobbyNoticeModal({ open, variant, onClose, onRetry, title, body }: LobbyNoticeModalProps) {
   if (!open) return null;
 
   const isLoadFailure = variant === "load-failure";
@@ -20,10 +20,10 @@ export function LobbyNoticeModal({ open, variant, onClose, onRetry }: LobbyNotic
           ×
         </button>
         <h2 id="lobby-notice-title" className="lobby-modal__title">
-          {isLoadFailure ? "Failed to load" : "Activity"}
+          {isLoadFailure ? "Failed to load" : title || "公告"}
         </h2>
         <p className="lobby-modal__body">
-          {isLoadFailure ? "Please check your connection and try again." : LOBBY_NOTICE}
+          {isLoadFailure ? "Please check your connection and try again." : body || LOBBY_NOTICE}
         </p>
         {isLoadFailure ? (
           <button type="button" className="lobby-modal__action is-click" onClick={onRetry}>

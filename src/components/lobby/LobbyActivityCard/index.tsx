@@ -5,9 +5,16 @@ import {
   LOBBY_ACTIVITY_TEXT_COLOR,
   type LobbyActivityItem,
 } from "@/data/lobbyActivityData";
+import { useLobbyStore } from "@/stores/useLobbyStore";
 import "./index.scss";
 
-export function LobbyActivityCard({ item }: { item: LobbyActivityItem }) {
+export function LobbyActivityCard({
+  item,
+  onAction,
+}: {
+  item: LobbyActivityItem;
+  onAction?: (label: string) => void;
+}) {
   const btnSrc = LOBBY_ACTIVITY_ACTION_IMG[item.action];
   const btnLabel =
     item.action === "comingSoon"
@@ -33,7 +40,7 @@ export function LobbyActivityCard({ item }: { item: LobbyActivityItem }) {
           className="lobby-activity-card__rule is-click"
           aria-label={`${item.title} rules`}
           onClick={() => {
-            if (import.meta.env.DEV) window.alert(`${item.title} · 规则说明占位`);
+            if (import.meta.env.DEV) useLobbyStore.getState().showLightTip(`${item.title} · 规则说明占位`);
           }}
         >
           <img src={iconRule} alt="" draggable={false} />
@@ -62,7 +69,8 @@ export function LobbyActivityCard({ item }: { item: LobbyActivityItem }) {
             className="lobby-activity-card__action is-click"
             aria-label={btnLabel}
             onClick={() => {
-              if (import.meta.env.DEV) window.alert(`${item.title} · ${btnLabel} 占位`);
+              if (onAction) onAction(btnLabel);
+              else if (import.meta.env.DEV) useLobbyStore.getState().showLightTip(`${item.title} · ${btnLabel} 占位`);
             }}
           >
             <img src={btnSrc} alt="" draggable={false} />

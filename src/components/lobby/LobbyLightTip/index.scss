@@ -1,0 +1,45 @@
+.lobby-light-tip {
+  position: fixed;
+  z-index: 160;
+  left: 50%;
+  top: 42%;
+  width: 400px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: lobby-light-tip-in 180ms ease-out;
+
+  &__bg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  &__text {
+    position: absolute;
+    left: 12%;
+    top: 31%;
+    width: 76%;
+    height: 30%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    color: #1D76CC;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+}
+
+@keyframes lobby-light-tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}

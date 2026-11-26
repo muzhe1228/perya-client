@@ -1,0 +1,57 @@
+{
+  "gameId": "cg",
+  "title": "Color Game",
+  "tips": "Welcome to color game!!",
+  "rooms": [
+    {
+      "id": "cg-jp-1",
+      "variant": "jackpot",
+      "tags": ["MATCH 3", "UP TO 100X"],
+      "jackpotLabel": "ULTIMATE JACKPOT",
+      "jackpotAmount": "23000",
+      "players": 1248,
+      "action": "play",
+      "mode": "live"
+    },
+    {
+      "id": "cg-bonus-1",
+      "variant": "bonus",
+      "tags": ["BONUS 1", "500X"],
+      "jackpotLabel": "CG BONUS",
+      "jackpotAmount": "256405035.35",
+      "players": 1248,
+      "action": "play",
+      "mode": "live"
+    },
+    {
+      "id": "cg-free-1",
+      "variant": "free",
+      "tags": ["FREE", "UP TO 100X"],
+      "jackpotLabel": "ULTIMATE JACKPOT",
+      "jackpotAmount": "256405035.35",
+      "players": 1248,
+      "action": "free",
+      "mode": "live"
+    },
+    {
+      "id": "cg-jp-2",
+      "variant": "maintain",
+      "tags": ["MAINTENANCE"],
+      "jackpotLabel": "ULTIMATE JACKPOT",
+      "jackpotAmount": "128902100.00",
+      "players": 892,
+      "action": "play",
+      "mode": "live"
+    },
+    {
+      "id": "cg-jp-egame-1",
+      "variant": "bonus",
+      "tags": ["BONUS 2", "500X"],
+      "jackpotLabel": "CG BONUS",
+      "jackpotAmount": "88200100.00",
+      "players": 420,
+      "action": "play",
+      "mode": "egame"
+    }
+  ]
+}

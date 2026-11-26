@@ -4,6 +4,12 @@ import { persist } from "zustand/middleware";
 export interface UserInfo {
   username: string;
   token: string;
+  nickName?: string;
+  balance?: number;
+  avatar?: string;
+  userLevel?: number;
+  /** 登录请求里的平台 ID，活动列表 `pId` 用 */
+  pid?: string;
 }
 
 interface UserState {

@@ -7,7 +7,8 @@ import { DESIGN_WIDTH } from "./src/config/config";
 export default defineConfig(({ mode, command }) => {
   const dropConsole = command !== "serve";
   const env = loadEnv(mode, process.cwd(), "");
-  const apiTarget = env.VITE_API_BASE_URL || "http://localhost:8080";
+  const apiTarget =
+    env.VITE_API_BASE_URL || "https://qat-api.peryalobby.com";
 
   return {
     plugins: [react()],

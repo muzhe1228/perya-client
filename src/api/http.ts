@@ -14,7 +14,7 @@ export const API_PREFIX = import.meta.env.PROD
   ? (import.meta.env.VITE_API_BASE_URL ?? "")
   : "";
 
-/** 统一信封：成功 `code` 为 0 或 200（与 masskara 后端一致）；暂不按 bizCode 分支 */
+/** 统一信封：成功码 `0000`（`docs/API.md`）；兼容旧的 0 / 200 */
 interface ApiEnvelope<T> {
   code?: number | string;
   data?: T;
@@ -96,8 +96,17 @@ export function createHttp(baseURL: string): AxiosInstance {
 
   instance.interceptors.request.use((config) => {
     const token = useUserStore.getState().userInfo.token;
+    const channelId = import.meta.env.VITE_CPMS_CHANNEL_ID?.trim();
+    const terminal = import.meta.env.VITE_TERMINAL?.trim() || "h5";
+
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.TOKEN = token;
+    }
+    if (channelId) {
+      config.headers.CHANNEL_ID = channelId;
+    }
+    if (terminal) {
+      config.headers.TERMINAL = terminal;
     }
     return config;
   });
@@ -136,8 +145,9 @@ async function request<T>(instance: AxiosInstance, config: AxiosRequestConfig): 
   if (typeof data === "object" && data !== null && "code" in data) {
     const env = data as ApiEnvelope<T>;
     const code = env.code;
-    const ok = code === 0 || code === 200;
+    const ok = code === 0 || code === 200 || code === "0" || code === "200" || code === "0000";
     if (ok) return env.data as T;
+    if (code === "0005" || code === "0006") handleUnauthorized();
     throw new ApiError(
       res.status,
       code ?? -1,
