@@ -1,6 +1,9 @@
 import { useRef } from "react";
 import { MainNum } from "@/components/RollingNumber";
 import { SpinePlayer, type SpinePlayerHandle } from "@/components/SpinePlayer";
+import { useLobbyAdverts } from "@/hooks/useLobbyAdverts";
+import { cmsAdvertVisual } from "@/lobby/cmsAdvertMedia";
+import { openCmsAdvert } from "@/lobby/openCmsAdvert";
 import { useLobbyStore } from "@/stores/useLobbyStore";
 import { fmtPeso } from "@/utils/format";
 import {
@@ -33,6 +36,9 @@ function LobbyJackpotAmount({ amount }: { amount: number }) {
 export function LobbyJackpot() {
   const spineRef = useRef<SpinePlayerHandle>(null);
   const amount = useLobbyStore((s) => s.jackpotAmount);
+  const advert = useLobbyAdverts(2)?.[0];
+  const visual = advert ? cmsAdvertVisual(advert) : null;
+  const clickable = advert != null && advert.clickAction !== 3;
 
   const handleLoaded = () => {
     spineRef.current?.playAnimation(LOBBY_JP_SPINE_ANIM, true);
@@ -45,21 +51,42 @@ export function LobbyJackpot() {
   // };
 
   return (
-    <div className="lobby-jackpot" aria-hidden>
+    <div className="lobby-jackpot" aria-hidden={!clickable}>
       <LobbyJackpotAmount amount={amount} />
-      <SpinePlayer
-        ref={spineRef}
-        baseUrl={LOBBY_JP_SPINE_BASE}
-        name={LOBBY_JP_SPINE_NAME}
-        showOverlay={false}
-        fullResolution
-        // trackBones={[LOBBY_JP_NUM_BONE]}
-        // overlays={renderJackpotAmount}
-        onLoaded={handleLoaded}
-        onError={(err?: Error) => {
-          if (import.meta.env.DEV) console.error("[LobbyJackpot]", err);
-        }}
-      />
+      {visual?.kind === "video" ? (
+        <video
+          className="lobby-jackpot__ad"
+          src={visual.src}
+          autoPlay
+          loop
+          muted
+          playsInline
+        />
+      ) : visual ? (
+        <img className="lobby-jackpot__ad" src={visual.src} alt="" draggable={false} />
+      ) : (
+        <SpinePlayer
+          ref={spineRef}
+          baseUrl={LOBBY_JP_SPINE_BASE}
+          name={LOBBY_JP_SPINE_NAME}
+          showOverlay={false}
+          fullResolution
+          // trackBones={[LOBBY_JP_NUM_BONE]}
+          // overlays={renderJackpotAmount}
+          onLoaded={handleLoaded}
+          onError={(err?: Error) => {
+            if (import.meta.env.DEV) console.error("[LobbyJackpot]", err);
+          }}
+        />
+      )}
+      {clickable && advert ? (
+        <button
+          type="button"
+          className="lobby-jackpot__hit"
+          aria-label={advert.title?.trim() || "Jackpot"}
+          onClick={() => openCmsAdvert(advert)}
+        />
+      ) : null}
     </div>
   );
 }

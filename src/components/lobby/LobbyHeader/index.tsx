@@ -8,22 +8,33 @@ import "./index.scss";
 
 export interface LobbyHeaderProps {
   onHome?: () => void;
+  displayName?: string;
+  userLevel?: number;
+  avatarUrl?: string;
   balance?: string | number;
   tickets?: string | number;
   onAddBalance?: () => void;
   /** Activity 等子页用设计稿返回钮；默认大厅 `back-icon` */
   backIcon?: string;
+  settingsIcon?: string;
+  onSettings?: () => void;
   className?: string;
 }
 
 export function LobbyHeader({
   onHome,
-  balance = 99986389,
+  displayName = "Guest",
+  userLevel,
+  avatarUrl,
+  balance = 0,
   tickets = 1087499,
   onAddBalance,
   backIcon = homeIcon,
+  settingsIcon,
+  onSettings,
   className,
 }: LobbyHeaderProps) {
+  const vipLabel = userLevel != null && userLevel > 0 ? `VIP ${userLevel}` : "VIP";
   return (
     <header className={`lobby-header${className ? ` ${className}` : ""}`}>
       <button
@@ -37,14 +48,18 @@ export function LobbyHeader({
 
       <div className="lobby-header__center">
         <div className="user-info">
-          <div className="user-info__avatar"></div>
+          <div className="user-info__avatar">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt="" draggable={false} className="user-info__avatar-img" />
+            ) : null}
+          </div>
           <div className="user-info__name">
-            <span className="user-info__name-text">{`JuanPlayer`}</span>
+            <span className="user-info__name-text">{displayName}</span>
             <div className="user-info__name-vip">
               <div className="user-info__name-vip-icon">
                 <img src={vipIcon} alt="VIP" />
               </div>
-              {`VIP 3`}
+              {vipLabel}
             </div>
           </div>
         </div>
@@ -77,7 +92,18 @@ export function LobbyHeader({
         </div>
       </div>
 
-      <span className="lobby-header__left lobby-header__left--spacer" aria-hidden />
+      {settingsIcon ? (
+        <button
+          type="button"
+          className="lobby-header__right is-click"
+          onClick={onSettings}
+          aria-label="设置"
+        >
+          <img src={settingsIcon} alt="" draggable={false} />
+        </button>
+      ) : (
+        <span className="lobby-header__left lobby-header__left--spacer" aria-hidden />
+      )}
     </header>
   );
 }

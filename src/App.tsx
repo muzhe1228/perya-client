@@ -1,8 +1,11 @@
 import { BrowserRouter } from "react-router-dom";
 import { AppRoutes } from "@/router";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { usePlayerSessionBootstrap } from "@/hooks/usePlayerSession";
 
 export default function App() {
+  usePlayerSessionBootstrap();
+
   return (
     <BrowserRouter>
       <ErrorBoundary>

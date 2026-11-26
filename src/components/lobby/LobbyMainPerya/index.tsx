@@ -1,4 +1,7 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { buildingPreviewMedia, enterLobbyBuilding, findGameForBuilding } from "@/utils/gameEntry";
+import { useLobbyStore } from "@/stores/useLobbyStore";
 import { LOBBY_BUILDING_VIDEO_SRC } from "@/config/lobbyBuildingVideos.ts";
 import { SpinePlayer, type SpinePlayerHandle } from "@/components/SpinePlayer";
 import {
@@ -13,13 +16,11 @@ type BonePos = { x: number; y: number; rotation: number };
 
 function LobbyMainBuildingVideo({
   pos,
-  src,
+  preview,
 }: {
   pos: BonePos;
-  config: LobbyMainBuildingConfig;
-  src: string;
+  preview: { kind: "video" | "image"; src: string };
 }) {
-
   return (
     <div
       className="lobby-main-perya__video"
@@ -29,31 +30,44 @@ function LobbyMainBuildingVideo({
         transform: `translate(-50%, -50%) rotate(${pos.rotation}deg)`,
       }}
     >
-      <video
-        className="lobby-main-perya__video-el"
-        src={src}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-      />
+      {preview.kind === "image" ? (
+        <img className="lobby-main-perya__video-el" src={preview.src} alt="" draggable={false} />
+      ) : (
+        <video
+          className="lobby-main-perya__video-el"
+          src={preview.src}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+        />
+      )}
     </div>
   );
 }
 
-function LobbyMainBuilding({ config, cusClassName }: { config: LobbyMainBuildingConfig, cusClassName: string }) {
+function LobbyMainBuilding({ config, cusClassName }: { config: LobbyMainBuildingConfig; cusClassName: string }) {
+  const navigate = useNavigate();
+  const gamesList = useLobbyStore((s) => s.gamesList);
   const spineRef = useRef<SpinePlayerHandle>(null);
-  const videoSrc = LOBBY_BUILDING_VIDEO_SRC[config.id];
+  const preview = useMemo(
+    () =>
+      buildingPreviewMedia(
+        findGameForBuilding(config.id, gamesList),
+        LOBBY_BUILDING_VIDEO_SRC[config.id],
+      ),
+    [config.id, gamesList],
+  );
   const { onSpineLoaded, onSpineEnd, activityState } = useLobbyMainBuildingSpine(config, spineRef);
 
   const renderVideoOnBone = useCallback(
     (bones: Record<string, BonePos>) => {
       const pos = bones[config.videoBone];
       if (!pos) return null;
-      return <LobbyMainBuildingVideo pos={pos} config={config} src={videoSrc} />;
+      return <LobbyMainBuildingVideo pos={pos} preview={preview} />;
     },
-    [config, videoSrc],
+    [config.videoBone, preview],
   );
 
   const enter = LOBBY_MAIN_BUILDING_ENTER[config.id];
@@ -82,9 +96,7 @@ function LobbyMainBuilding({ config, cusClassName }: { config: LobbyMainBuilding
         type="button"
         className="lobby-main-perya__enter is-click"
         aria-label={enter.label}
-        onClick={() => {
-          if (import.meta.env.DEV) window.alert(`${enter.label} · 进房占位`);
-        }}
+        onClick={() => enterLobbyBuilding(navigate, config.id, gamesList)}
       >
         <img src={enter.src} alt="" draggable={false} />
       </button>

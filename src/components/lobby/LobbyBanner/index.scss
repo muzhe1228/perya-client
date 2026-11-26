@@ -1,8 +1,16 @@
 .lobby-banner {
   position: relative;
+  height: 70px;
+  width: 407px;
+  margin: 12px auto;
+  overflow: hidden;
+  border-radius: 10px;
 
   &__viewport {
     overflow: hidden;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
     // 横向轮播区域不与纵向页面滚动抢手势（避免拖一半被浏览器 cancel）
     touch-action: none;
     cursor: grab;
@@ -16,14 +24,13 @@
   &__track {
     display: flex;
     height: 100%;
-    will-change: transform;
   }
 
   &__slide {
     flex: 0 0 100%;
+    width: 100%;
     height: 100%;
     overflow: hidden;
-    border-radius: inherit;
   }
 
   &__img {

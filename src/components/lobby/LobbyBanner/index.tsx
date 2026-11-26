@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import bannerImg from "@/assets/images/banner.png";
 import { BANNER_SLIDES } from "@/data/lobbyData";
+import { useLobbyAdverts } from "@/hooks/useLobbyAdverts";
+import { openCmsAdvert } from "@/lobby/openCmsAdvert";
 import { useLobbyStore } from "@/stores/useLobbyStore";
+import type { CmsAdvertListRespVO, CmsAdvertPosition } from "@/types/playerApi";
 import {
   BANNER_AUTOPLAY_MS,
   BANNER_FLICK_MIN_PX,
@@ -11,13 +14,45 @@ import {
 } from "./constants.ts";
 import "./index.scss";
 
-export function LobbyBanner() {
-  const bannerIndex = useLobbyStore((s) => s.bannerIndex);
-  const setBannerIndex = useLobbyStore((s) => s.setBannerIndex);
-  const count: number = BANNER_SLIDES.length;
+type BannerSlide = {
+  id: string;
+  title: string;
+  image: string;
+  advert?: CmsAdvertListRespVO;
+};
+
+function advertImage(ad: CmsAdvertListRespVO): string {
+  if (ad.mediaType === 2) return ad.coverUrl?.trim() || ad.mediaUrl?.trim() || bannerImg;
+  return ad.mediaUrl?.trim() || ad.coverUrl?.trim() || bannerImg;
+}
+
+/** position=1 为地图轮播；其他广告位复用同一套滑动，没有数据则不渲染。 */
+export function LobbyBanner({ position = 1 }: { position?: CmsAdvertPosition }) {
+  const adverts = useLobbyAdverts(position);
+  const isolated = position !== 1;
+  const slides: BannerSlide[] =
+    adverts && adverts.length > 0
+      ? adverts.map((ad, i) => ({
+          id: String(ad.id ?? `advert-${i}`),
+          title: ad.title?.trim() || "Banner",
+          image: advertImage(ad),
+          advert: ad,
+        }))
+      : isolated
+        ? []
+        : BANNER_SLIDES.map((slide) => ({ id: slide.id, title: slide.title, image: bannerImg }));
+
+  const storeIndex = useLobbyStore((s) => s.bannerIndex);
+  const setStoreIndex = useLobbyStore((s) => s.setBannerIndex);
+  const [localIndex, setLocalIndex] = useState(0);
+  const bannerIndex = isolated ? localIndex : storeIndex;
+  const setBannerIndex = isolated ? setLocalIndex : setStoreIndex;
+  const count: number = slides.length;
+  const suppressClickRef = useRef(false);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const [frameWidth, setFrameWidth] = useState(0);
   const dragRef = useRef({
     pointerId: -1,
     startX: 0,
@@ -74,6 +109,7 @@ export function LobbyBanner() {
       else if (offset > threshold || (flick && velocity > 0)) delta = -1;
 
       endDrag();
+      suppressClickRef.current = Math.abs(offset) > 8;
       setTransitionOn(true);
 
       requestAnimationFrame(() => {
@@ -146,6 +182,10 @@ export function LobbyBanner() {
     };
   }, [bannerIndex, count, goTo, isDragging]);
 
+  useEffect(() => {
+    if (bannerIndex >= count) setBannerIndex(0);
+  }, [bannerIndex, count, setBannerIndex]);
+
   const onPointerDown = (e: React.PointerEvent) => {
     if (count <= 1) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -170,7 +210,19 @@ export function LobbyBanner() {
     window.addEventListener("pointercancel", onWindowPointerUp);
   };
 
-  const translate = `calc(-${bannerIndex * 100}% + ${dragOffset}px)`;
+  useLayoutEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const measure = () => setFrameWidth(el.getBoundingClientRect().width);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [slides.length]);
+
+  const translateX = (frameWidth > 0 ? -bannerIndex * frameWidth : 0) + dragOffset;
+
+  if (slides.length === 0) return null;
 
   return (
     <div className="lobby-banner">
@@ -183,15 +235,23 @@ export function LobbyBanner() {
           ref={trackRef}
           className="lobby-banner__track"
           style={{
-            transform: `translate3d(${translate}, 0, 0)`,
+            transform: `translate3d(${translateX}px, 0, 0)`,
             transition: transitionOn ? "transform 0.28s ease-out" : "none",
           }}
         >
-          {BANNER_SLIDES.map((slide) => (
-            <article key={slide.id} className="lobby-banner__slide">
+          {slides.map((slide) => (
+            <article
+              key={slide.id}
+              className="lobby-banner__slide"
+              style={frameWidth > 0 ? { width: frameWidth, flexBasis: frameWidth } : undefined}
+              onClick={() => {
+                if (suppressClickRef.current || !slide.advert) return;
+                openCmsAdvert(slide.advert);
+              }}
+            >
               <img
                 className="lobby-banner__img"
-                src={bannerImg}
+                src={slide.image}
                 alt={slide.title}
                 draggable={false}
               />
@@ -201,7 +261,7 @@ export function LobbyBanner() {
       </div>
       {count > 1 ? (
         <div className="lobby-banner__dots">
-          {BANNER_SLIDES.map((b, i) => (
+          {slides.map((b, i) => (
             <button
               key={b.id}
               type="button"

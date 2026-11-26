@@ -4,10 +4,4 @@ dist
 .vite
 *.tsbuildinfo
 node_modules/.tmp
-.env.local
-.env.*.local
-.env
-.env.development
-.env.prod
-.env.qat
-.env.uat
+# `.env.qat` 提交仓库（仅 QAT 公共地址）；令牌等写在 `.env.qat.local`

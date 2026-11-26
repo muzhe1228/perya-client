@@ -4,5 +4,18 @@
 
 - **语言**：简体中文（subject 与 body）；类名、文件名、API 名等专有名词可保留英文。
 - **格式**：Conventional Commits 前缀（`feat:` / `fix:` / `style:` / `refactor:` / `chore:` 等），**冒号后必须是中文摘要**，不要写纯英文句子。
-- **篇幅**：subject 一行、建议 50 字内；body 可选，说明「为什么」，不要逐行复述 diff。
-- **示例**：`style: 调整下注详情 Free Game 表格列宽`；`fix: 修复历史 tab 切换后仍请求 TODAY 的竞态`。
+- **篇幅**：subject 一行、建议 50 字内，说明这次改动的主要目的，不要堆砌文件名。
+- **body**：diff 含两件及以上独立改动时必写。空一行后用 2～5 条 `- ` 列出玩家或调用方能感知的变化。每条写结果，不要逐文件复述 diff，也不要只留一行 subject。只有一处小改动时可以不写 body。
+- **示例**：
+
+```
+feat: 对齐三场景倍率展示并收掉调试入口
+
+- replace 下事件倍率显示在 start 中央，窗格不再放大替换基础倍率
+- prod 不显示 Unity 版本角标和调试面板
+- 调试入口按钮文案改为 show
+```
+
+```
+fix: 补全 FullMap lastSpin 类型以通过 tsc
+```

@@ -5,4 +5,6 @@ export interface LobbyNoticeModalProps {
   variant: LobbyNoticeVariant;
   onClose: () => void;
   onRetry: () => void;
+  title?: string;
+  body?: string;
 }

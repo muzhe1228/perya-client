@@ -5,6 +5,7 @@ import {
   type LobbyMainBuildingId,
 } from "@/components/lobby/LobbyMainPerya/constants.ts";
 import { LOBBY_JP_PREVIEW_AMOUNT } from "@/data/lobbyData";
+import type { GameListRespVO } from "@/types/playerApi";
 import { quantMoney } from "@/utils/format";
 
 interface LobbyState {
@@ -18,6 +19,16 @@ interface LobbyState {
   /** 进厅逐个 up 序列是否进行中 */
   buildingIntroSeqActive: boolean;
   buildingIntroSeqIndex: number;
+  /** `games/list`；null = 未拉取或失败，建筑点击回退 mock 路由 */
+  gamesList: GameListRespVO[] | null;
+  /** 公告条文；null = 未拉到，跑马灯用本地默认文案 */
+  announceMarquee: string | null;
+  /** 轻提示；自增 id 用来在文案相同时也能重新计时 */
+  lightTip: { id: number; message: string } | null;
+  setGamesList: (list: GameListRespVO[] | null) => void;
+  setAnnounceMarquee: (text: string | null) => void;
+  showLightTip: (message: string) => void;
+  clearLightTip: () => void;
   setBannerIndex: (index: number) => void;
   setNoticeModalOpen: (open: boolean) => void;
   setBuildingActivity: (id: LobbyMainBuildingId, state: LobbyMainBuildingActivityState) => void;
@@ -35,6 +46,17 @@ export const useLobbyStore = create<LobbyState>((set, get) => ({
   buildingActivity: { ...LOBBY_MAIN_BUILDING_ACTIVITY_DEFAULT },
   buildingIntroSeqActive: false,
   buildingIntroSeqIndex: 0,
+  gamesList: null,
+  announceMarquee: null,
+  lightTip: null,
+  setGamesList: (gamesList) => set({ gamesList }),
+  setAnnounceMarquee: (announceMarquee) => set({ announceMarquee }),
+  showLightTip: (message) => {
+    const text = message.trim();
+    if (!text) return;
+    set((prev) => ({ lightTip: { id: (prev.lightTip?.id ?? 0) + 1, message: text } }));
+  },
+  clearLightTip: () => set({ lightTip: null }),
   setBannerIndex: (bannerIndex) => set({ bannerIndex }),
   setNoticeModalOpen: (noticeModalOpen) => set({ noticeModalOpen }),
   setBuildingActivity: (id, state) =>

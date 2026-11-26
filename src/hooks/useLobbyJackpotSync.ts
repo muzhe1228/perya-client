@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { fetchLobbyJackpot, isLobbyJackpotMockEnabled } from "@/api/lobby";
+import { showApiTip } from "@/feedback/lobbyFeedback";
 import { resetLobbyJackpotMock } from "@/api/lobby.mock";
 import { LOBBY_JP_POLL_MS } from "@/components/lobby/LobbyJackpot/constants.ts";
 import { useLobbyStore } from "@/stores/useLobbyStore";
@@ -18,6 +19,7 @@ export function useLobbyJackpotSync(): void {
     }
 
     let disposed = false;
+    let tipped = false;
     let pollTimer = 0;
     const abort = new AbortController();
 
@@ -26,12 +28,12 @@ export function useLobbyJackpotSync(): void {
       try {
         const dto = await fetchLobbyJackpot(abort.signal);
         if (disposed) return;
+        tipped = false;
         setJackpotAmount(quantMoney(dto.amount), dto.updatedAt);
       } catch (err) {
-        if (disposed || abort.signal.aborted) return;
-        if (import.meta.env.DEV) {
-          console.warn("[useLobbyJackpotSync]", err);
-        }
+        if (disposed || abort.signal.aborted || tipped) return;
+        tipped = true;
+        showApiTip(err, "Couldn't refresh jackpot");
       }
     };
 

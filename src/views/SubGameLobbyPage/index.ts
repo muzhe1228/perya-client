@@ -1,0 +1,1 @@
+export { SubGameLobbyPage } from "./index.tsx";

@@ -29,6 +29,8 @@ export interface LobbyActivityItem {
   logo: string;
   theme: LobbyActivityTheme;
   action: LobbyActivityAction;
+  /** 活动详情里的游戏 ID，用于 Play Now / Free Play 进房 */
+  gameId?: string;
 }
 
 export const LOBBY_ACTIVITY_ACTION_IMG: Record<LobbyActivityAction, string> = {
@@ -68,10 +70,12 @@ export const LOBBY_ACTIVITY_ITEMS: readonly LobbyActivityItem[] = [
     logo: logoPp,
     theme: "pink",
     action: "claim",
+    gameId: "pula-puti",
   },
   {
-    id: "db-drop-ball-2",
+    id: "db-drop-ball-free",
     title: "Drop Ball",
+    gameId: "drop-ball",
     dateRange: "2026/12/10 ~ 2027/03/21",
     hero: actDb,
     logo: logoDb,
@@ -79,16 +83,17 @@ export const LOBBY_ACTIVITY_ITEMS: readonly LobbyActivityItem[] = [
     action: "freePlay",
   },
   {
-    id: "db-drop-ball-2",
+    id: "ht-hantak-play",
     title: "Hantak",
     dateRange: "2026/12/10 ~ 2027/03/21",
     hero: actCg,
     logo: logoPp,
     theme: "glod",
     action: "playNow",
+    gameId: "hantak",
   },
   {
-    id: "db-drop-ball-2",
+    id: "ht-hantak-ended",
     title: "Hantak",
     dateRange: "2026/12/10 ~ 2027/03/21",
     hero: actDb,
