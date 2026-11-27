@@ -16,12 +16,11 @@ function toPlainText(raw: string | undefined): string {
     .trim();
 }
 
-/** 拉公告：第一条弹窗，全部标题/正文拼进地图跑马灯。免 TOKEN，本次进页只请求一次。 */
-export function useLobbyAnnounce(onNotice: (notice: LobbyAnnounceNotice) => void): void {
+/** 拉公告：写入跑马灯和第一条内容，不自动弹窗。免 TOKEN，本次进页只请求一次。 */
+export function useLobbyAnnounce(): void {
   const setAnnounceMarquee = useLobbyStore((s) => s.setAnnounceMarquee);
+  const setAnnounceNotice = useLobbyStore((s) => s.setAnnounceNotice);
   const shown = useRef(false);
-  const onNoticeRef = useRef(onNotice);
-  onNoticeRef.current = onNotice;
 
   useEffect(() => {
     if (!isGamesListApiEnabled()) {
@@ -71,11 +70,11 @@ export function useLobbyAnnounce(onNotice: (notice: LobbyAnnounceNotice) => void
         shown.current = true;
 
         const first = rows.find((row) => row.title || row.content);
-        if (!first) return;
-        onNoticeRef.current({
-          title: first.title || "公告",
-          body: first.content || first.title,
-        });
+        setAnnounceNotice(
+          first
+            ? { title: first.title || "公告", body: first.content || first.title }
+            : null,
+        );
       } catch (err) {
         if (ac.signal.aborted) return;
         setAnnounceMarquee(null);
@@ -84,5 +83,5 @@ export function useLobbyAnnounce(onNotice: (notice: LobbyAnnounceNotice) => void
     })();
 
     return () => ac.abort();
-  }, [setAnnounceMarquee]);
+  }, [setAnnounceMarquee, setAnnounceNotice]);
 }

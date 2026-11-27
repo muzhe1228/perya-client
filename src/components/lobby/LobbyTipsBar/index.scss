@@ -1,4 +1,6 @@
 .lobby-tips {
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -16,6 +18,10 @@
     linear-gradient(180deg, #2d86ef 0%, #58bdff 100%) border-box;
   /* 避免 backdrop-filter：子层滚动时会每帧重算模糊，易卡顿 */
   isolation: isolate;
+
+  &.is-click {
+    cursor: pointer;
+  }
 
   &__icon {
     flex-shrink: 0;

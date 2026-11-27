@@ -23,10 +23,15 @@ interface LobbyState {
   gamesList: GameListRespVO[] | null;
   /** 公告条文；null = 未拉到，跑马灯用本地默认文案 */
   announceMarquee: string | null;
+  /** 第一条公告，点公告条才打开 */
+  announceNotice: { title: string; body: string } | null;
+  announceModalOpen: boolean;
   /** 轻提示；自增 id 用来在文案相同时也能重新计时 */
   lightTip: { id: number; message: string } | null;
   setGamesList: (list: GameListRespVO[] | null) => void;
   setAnnounceMarquee: (text: string | null) => void;
+  setAnnounceNotice: (notice: { title: string; body: string } | null) => void;
+  setAnnounceModalOpen: (open: boolean) => void;
   showLightTip: (message: string) => void;
   clearLightTip: () => void;
   setBannerIndex: (index: number) => void;
@@ -48,9 +53,13 @@ export const useLobbyStore = create<LobbyState>((set, get) => ({
   buildingIntroSeqIndex: 0,
   gamesList: null,
   announceMarquee: null,
+  announceNotice: null,
+  announceModalOpen: false,
   lightTip: null,
   setGamesList: (gamesList) => set({ gamesList }),
   setAnnounceMarquee: (announceMarquee) => set({ announceMarquee }),
+  setAnnounceNotice: (announceNotice) => set({ announceNotice }),
+  setAnnounceModalOpen: (announceModalOpen) => set({ announceModalOpen }),
   showLightTip: (message) => {
     const text = message.trim();
     if (!text) return;

@@ -8,7 +8,8 @@ import { LobbyLightTip } from "@/components/lobby/LobbyLightTip";
 import { LobbySystemNotice } from "@/components/lobby/LobbySystemNotice";
 import { getSubLobbyAssets } from "@/config/subLobbyAssets";
 import { LobbyTempLoginModal } from "@/components/lobby/LobbyTempLoginModal";
-import { useLobbyAnnounce, type LobbyAnnounceNotice } from "@/hooks/useLobbyAnnounce";
+import { useLobbyAnnounce } from "@/hooks/useLobbyAnnounce";
+import { LOBBY_NOTICE } from "@/data/lobbyData";
 import { isGamesListApiEnabled } from "@/hooks/useLobbyGamesList";
 import { useLobbyJackpotSync } from "@/hooks/useLobbyJackpotSync";
 import { useLobbyUserSync } from "@/hooks/useLobbyUserSync";
@@ -50,10 +51,12 @@ export function LobbyLayout() {
 
   const noticeModalOpen = useLobbyStore((s) => s.noticeModalOpen);
   const setNoticeModalOpen = useLobbyStore((s) => s.setNoticeModalOpen);
+  const announceNotice = useLobbyStore((s) => s.announceNotice);
+  const announceModalOpen = useLobbyStore((s) => s.announceModalOpen);
+  const setAnnounceModalOpen = useLobbyStore((s) => s.setAnnounceModalOpen);
   const quickPlayLock = useRef(false);
-  const [announce, setAnnounce] = useState<LobbyAnnounceNotice | null>(null);
 
-  useLobbyAnnounce((notice) => setAnnounce(notice));
+  useLobbyAnnounce();
 
   const onPlay = () => {
     if (!isGamesListApiEnabled()) {
@@ -127,10 +130,10 @@ export function LobbyLayout() {
       />
 
       <LobbySystemNotice
-        open={announce != null && !noticeModalOpen}
-        headline={announce?.title || "公告"}
-        body={announce?.body}
-        onClose={() => setAnnounce(null)}
+        open={announceModalOpen && !noticeModalOpen}
+        headline={announceNotice?.title || "Notice"}
+        body={announceNotice?.body || LOBBY_NOTICE}
+        onClose={() => setAnnounceModalOpen(false)}
       />
 
       <LobbyLightTip />

@@ -13,7 +13,7 @@ function checkOverflow(viewport: HTMLElement, measure: HTMLElement): boolean {
 }
 
 /** Banner 下方左侧公告条（图标 + 横向滚动文案） */
-export function LobbyTipsBar({ message = LOBBY_TIPS_DEFAULT }: LobbyTipsBarProps) {
+export function LobbyTipsBar({ message = LOBBY_TIPS_DEFAULT, onClick }: LobbyTipsBarProps) {
   const display = message.trim() || LOBBY_TIPS_DEFAULT;
   const viewportRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
@@ -42,7 +42,23 @@ export function LobbyTipsBar({ message = LOBBY_TIPS_DEFAULT }: LobbyTipsBarProps
   }, [display]);
 
   return (
-    <div className="lobby-tips" role="note" aria-live="polite">
+    <div
+      className={`lobby-tips${onClick ? " is-click" : ""}`}
+      role={onClick ? "button" : "note"}
+      tabIndex={onClick ? 0 : undefined}
+      aria-live="polite"
+      onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+    >
       <img className="lobby-tips__icon" src={tipsIcon} alt="" aria-hidden />
       <div ref={viewportRef} className="lobby-tips__viewport">
         <span ref={measureRef} className="lobby-tips__measure" aria-hidden>

@@ -107,7 +107,7 @@ function LobbyMainBuilding({ config, cusClassName }: { config: LobbyMainBuilding
 /** 大厅地图四建筑（cg / db / ht / pp） */
 export function LobbyMainPerya() {
   return (
-    <div className="lobby-main-perya" aria-hidden>
+    <div className="lobby-main-perya">
       {LOBBY_MAIN_BUILDINGS.map((building) => (
         <LobbyMainBuilding key={building.id} cusClassName={building.id} config={building} />
       ))}

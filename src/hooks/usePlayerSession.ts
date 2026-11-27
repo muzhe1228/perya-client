@@ -1,10 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { isPlayerApiMockEnabled } from "@/api/playerApi.mock";
 import { fetchUserBalance, fetchUserDetails, loginUser } from "@/api/user";
-import { showApiTip } from "@/feedback/lobbyFeedback";
+import { isAbortError, showApiTip } from "@/feedback/lobbyFeedback";
 import { useUserStore } from "@/stores/useUserStore";
 import type { UserLoginReqVO } from "@/types/playerApi";
 
 function isAutoLoginEnabled(): boolean {
+  if (isPlayerApiMockEnabled()) return true;
   const flag = import.meta.env.VITE_PLAYER_AUTO_LOGIN;
   return flag === "1" || flag === "true";
 }
@@ -26,18 +28,30 @@ function buildLoginPayloadFromEnv(): UserLoginReqVO | null {
   };
 }
 
+function buildMockLoginPayload(): UserLoginReqVO {
+  return {
+    accessToken: import.meta.env.VITE_CPMS_ACCESS_TOKEN?.trim() || "mock-access-token",
+    channelId: import.meta.env.VITE_CPMS_CHANNEL_ID?.trim() || "perya",
+    playerName: import.meta.env.VITE_CPMS_PLAYER_NAME?.trim() || undefined,
+    nickName: import.meta.env.VITE_CPMS_NICK_NAME?.trim() || undefined,
+    pid: import.meta.env.VITE_CPMS_PID?.trim() || "perya",
+    gameId: import.meta.env.VITE_CPMS_GAME_ID?.trim() || "perya",
+    lang: import.meta.env.VITE_CPMS_LANG?.trim() || "zh-CN",
+    avatar: import.meta.env.VITE_CPMS_AVATAR?.trim() || undefined,
+  };
+}
+
 /**
- * 开发 / QAT：`.env.*` 配齐 CPMS 与 `VITE_PLAYER_AUTO_LOGIN=1` 时启动自动登录。
+ * 玩家接口 mock 时进页即登录。否则需 `VITE_PLAYER_AUTO_LOGIN=1` 且配好 CPMS 票据。
  * 线上一般由宿主 postMessage / URL 参数换票后再调 `loginUser`。
  */
 export function usePlayerSessionBootstrap(): void {
   const setUser = useUserStore((s) => s.setUser);
-  const token = useUserStore((s) => s.userInfo.token);
-  const started = useRef(false);
 
   useEffect(() => {
-    if (!isAutoLoginEnabled() || token || started.current) return;
-    const payload = buildLoginPayloadFromEnv();
+    if (!isAutoLoginEnabled()) return;
+    if (useUserStore.getState().userInfo.token) return;
+    const payload = isPlayerApiMockEnabled() ? buildMockLoginPayload() : buildLoginPayloadFromEnv();
     if (!payload) {
       if (import.meta.env.DEV) {
         console.warn(
@@ -47,12 +61,11 @@ export function usePlayerSessionBootstrap(): void {
       return;
     }
 
-    started.current = true;
     const ac = new AbortController();
 
     loginUser(payload, ac.signal)
       .then(async (data) => {
-        if (!data.token) return;
+        if (ac.signal.aborted || !data.token) return;
         setUser({
           token: data.token,
           username: data.playerName ?? "",
@@ -63,11 +76,12 @@ export function usePlayerSessionBootstrap(): void {
         await refreshPlayerProfile(ac.signal);
       })
       .catch((err) => {
+        if (ac.signal.aborted || isAbortError(err)) return;
         showApiTip(err, "Login failed");
       });
 
     return () => ac.abort();
-  }, [setUser, token]);
+  }, [setUser]);
 }
 
 function applyLoginToStore(

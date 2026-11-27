@@ -7,6 +7,7 @@ import type { SubLobbyPageDto, SubLobbyRoomDto } from "@/types/subLobby";
 import type { LobbyMainBuildingId } from "@/components/lobby/LobbyMainPerya/constants.ts";
 import { findGameForBuilding } from "@/utils/gameEntry";
 import { showApiTip } from "@/feedback/lobbyFeedback";
+import { useLobbyStore } from "@/stores/useLobbyStore";
 import { fetchGamesList } from "./games";
 import { getReq } from "./http";
 
@@ -90,6 +91,10 @@ export async function fetchSubLobbyPage(
     return Promise.reject(new DOMException("Aborted", "AbortError"));
   }
   const page = mockPageFor(gameId);
+  const cachedGames = useLobbyStore.getState().gamesList;
+  if (cachedGames?.length) {
+    return applyGameList(page, gameId, cachedGames);
+  }
   try {
     const games = await fetchGamesList(signal);
     if (signal?.aborted) {
@@ -97,7 +102,9 @@ export async function fetchSubLobbyPage(
     }
     return applyGameList(page, gameId, games ?? []);
   } catch (err) {
-    if (signal?.aborted) return Promise.reject(err);
+    if (signal?.aborted || (err instanceof DOMException && err.name === "AbortError")) {
+      return Promise.reject(err);
+    }
     showApiTip(err, "Couldn't load game info");
     return page;
   }

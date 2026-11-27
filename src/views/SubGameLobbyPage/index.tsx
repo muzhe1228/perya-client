@@ -1,4 +1,5 @@
 import { fetchSubLobbyPage } from "@/api/subLobby";
+import { isAbortError } from "@/feedback/lobbyFeedback";
 import { SubGameLobby } from "@/components/lobby/SubGameLobby";
 import { getSubLobbyAssets } from "@/config/subLobbyAssets";
 import { useEffect, useState } from "react";
@@ -15,8 +16,13 @@ export function SubGameLobbyPage() {
     if (!gameId || !assets) return;
     const ac = new AbortController();
     fetchSubLobbyPage(gameId, ac.signal)
-      .then(setPage)
-      .catch(() => setPage(null));
+      .then((data) => {
+        if (!ac.signal.aborted) setPage(data);
+      })
+      .catch((err) => {
+        if (ac.signal.aborted || isAbortError(err)) return;
+        setPage(null);
+      });
     return () => ac.abort();
   }, [gameId, assets]);
 

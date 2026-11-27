@@ -31,9 +31,41 @@ export function isPlayerApiMockEnabled(): boolean {
   return flag === "1" || flag === "true";
 }
 
-function fulfill<T>(data: T, signal?: AbortSignal): Promise<T> {
+const ENGLISH_NICKS = [
+  "Alex",
+  "Jordan",
+  "Mia",
+  "Leo",
+  "Emma",
+  "Noah",
+  "Luna",
+  "Oscar",
+  "Ruby",
+  "Ethan",
+  "Chloe",
+  "Ryan",
+  "Sofia",
+  "Jake",
+  "Ava",
+  "Mason",
+  "Lily",
+  "Owen",
+  "Nora",
+  "Caleb",
+];
+
+/** 本次打开页面固定一组，刷新才会再随机。login / details / balance 共用。 */
+const sessionNick = ENGLISH_NICKS[Math.floor(Math.random() * ENGLISH_NICKS.length)];
+const sessionBalance = Math.round((800 + Math.random() * 49200) * 100) / 100;
+
+function fulfill<T>(label: string, data: T, signal?: AbortSignal): Promise<T> {
   if (signal?.aborted) {
     return Promise.reject(new DOMException("Aborted", "AbortError"));
+  }
+  if (import.meta.env.DEV) {
+    console.groupCollapsed(`[mock] ${label}`);
+    console.log(data);
+    console.groupEnd();
   }
   return Promise.resolve(data);
 }
@@ -41,10 +73,12 @@ function fulfill<T>(data: T, signal?: AbortSignal): Promise<T> {
 export function mockLoginUser(body: UserLoginReqVO, signal?: AbortSignal): Promise<UserLoginRespVO> {
   const base = MOCK_USER_LOGIN.data;
   return fulfill(
+    "POST /api/user/login",
     {
       ...base,
-      playerName: body.playerName?.trim() || base.playerName,
-      nickName: body.nickName?.trim() || base.nickName,
+      playerName: body.playerName?.trim() || sessionNick.toLowerCase(),
+      nickName: body.nickName?.trim() || sessionNick,
+      balance: sessionBalance,
       avatar: body.avatar?.trim() || base.avatar,
       userLevel: body.userLevel ?? base.userLevel,
       lang: body.lang?.trim() || base.lang,
@@ -54,41 +88,55 @@ export function mockLoginUser(body: UserLoginReqVO, signal?: AbortSignal): Promi
 }
 
 export function mockUserDetails(signal?: AbortSignal): Promise<UserDetailsRespVO> {
-  return fulfill(MOCK_USER_DETAILS.data, signal);
+  const base = MOCK_USER_DETAILS.data;
+  return fulfill(
+    "POST /api/user/details",
+    {
+      ...base,
+      playerName: sessionNick.toLowerCase(),
+      nickName: sessionNick,
+      balance: sessionBalance,
+    },
+    signal,
+  );
 }
 
 export function mockUserBalance(signal?: AbortSignal): Promise<UserBalanceRespVO> {
-  return fulfill(MOCK_USER_BALANCE.data, signal);
+  return fulfill(
+    "POST /api/user/balance",
+    { ...MOCK_USER_BALANCE.data, balance: sessionBalance },
+    signal,
+  );
 }
 
 export function mockGamesList(signal?: AbortSignal): Promise<GameListRespVO[]> {
-  return fulfill(MOCK_GAMES_LIST.data, signal);
+  return fulfill("GET /api/games/list", MOCK_GAMES_LIST.data, signal);
 }
 
 export function mockQuickPlay(signal?: AbortSignal): Promise<QuickPlayRespVO> {
-  return fulfill(MOCK_QUICK_PLAY.data, signal);
+  return fulfill("GET /api/games/quick-play", MOCK_QUICK_PLAY.data, signal);
 }
 
 export function mockAnnounceList(signal?: AbortSignal): Promise<CmsAnnounceListRespVO[]> {
-  return fulfill(MOCK_ANNOUNCE_LIST.data, signal);
+  return fulfill("GET /api/cms/announce/list", MOCK_ANNOUNCE_LIST.data, signal);
 }
 
 export function mockAnnounceDetail(id: number, signal?: AbortSignal): Promise<CmsAnnounceDetailRespVO> {
   const hit = MOCK_ANNOUNCE_DETAILS[id] ?? MOCK_ANNOUNCE_DETAILS[1];
-  return fulfill(hit.data, signal);
+  return fulfill(`GET /api/cms/announce/get?id=${id}`, hit.data, signal);
 }
 
 export function mockAdvertList(
   position: CmsAdvertPosition,
   signal?: AbortSignal,
 ): Promise<CmsAdvertListRespVO[]> {
-  return fulfill(MOCK_ADVERT_LIST[position].data, signal);
+  return fulfill(`GET /api/cms/advert/list?position=${position}`, MOCK_ADVERT_LIST[position].data, signal);
 }
 
 export function mockActivityList(signal?: AbortSignal): Promise<CmsActivityListRespVO[]> {
-  return fulfill(MOCK_ACTIVITY_LIST.data, signal);
+  return fulfill("GET /api/cms/activity/list", MOCK_ACTIVITY_LIST.data, signal);
 }
 
 export function mockActivityEntrance(signal?: AbortSignal): Promise<CmsActivityEntranceRespVO> {
-  return fulfill(MOCK_ACTIVITY_ENTRANCE.data, signal);
+  return fulfill("GET /api/cms/activity/entrance", MOCK_ACTIVITY_ENTRANCE.data, signal);
 }

@@ -25,7 +25,10 @@ export function LobbyMapPage() {
     <div className="lobby-map-page">
       <LobbyJackpot />
       <LobbyBanner />
-      <LobbyTipsBar message={announceMarquee ?? undefined} />
+      <LobbyTipsBar
+        message={announceMarquee ?? undefined}
+        onClick={() => useLobbyStore.getState().setAnnounceModalOpen(true)}
+      />
       <LobbyMainPerya />
       <LobbyBuildingActivityDevPanel />
     </div>
